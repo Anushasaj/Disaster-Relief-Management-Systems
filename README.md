@@ -1,6 +1,6 @@
 # 🚨 Disaster Relief Management System
 
-[![Java](https://img.shields.io/badge/Java-17-orange)](https://www.oracle.com/java/)
+[![Java](https://img.shields.io/badge/Java-21-orange)](https://www.oracle.com/java/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.3-brightgreen)](https://spring.io/projects/spring-boot)
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-blue)](https://www.mysql.com/)
 [![Maven](https://img.shields.io/badge/Maven-3.6+-red)](https://maven.apache.org/)
@@ -40,7 +40,7 @@ This application follows the **Model-View-Controller (MVC)** design pattern:
 
 Before running the application, ensure you have:
 
-- **Java 17** or higher
+- **Java 21** or higher
 - **Maven 3.6+**
 - **MySQL 8.0+**
 - **IDE** (IntelliJ IDEA, Eclipse, or VS Code recommended)

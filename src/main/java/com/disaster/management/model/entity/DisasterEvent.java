@@ -51,6 +51,26 @@ public class DisasterEvent {
     @Column(length = 500)
     private String description;
 
+    @Column(name = "latitude")
+    private Double latitude;
+
+    @Column(name = "longitude")
+    private Double longitude;
+
+    @Column(name = "affected_population")
+    private Integer affectedPopulation;
+
+    @Column(name = "estimated_damage")
+    private Double estimatedDamage;
+
+    @Column(name = "end_date")
+    private LocalDate endDate;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reported_by")
+    @JsonIgnore
+    private User reportedBy;
+
     @OneToMany(mappedBy = "disasterEvent", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JsonIgnore
     private List<ReliefCenter> reliefCenters = new ArrayList<>();
@@ -133,6 +153,54 @@ public class DisasterEvent {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public Double getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(Double latitude) {
+        this.latitude = latitude;
+    }
+
+    public Double getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(Double longitude) {
+        this.longitude = longitude;
+    }
+
+    public Integer getAffectedPopulation() {
+        return affectedPopulation;
+    }
+
+    public void setAffectedPopulation(Integer affectedPopulation) {
+        this.affectedPopulation = affectedPopulation;
+    }
+
+    public Double getEstimatedDamage() {
+        return estimatedDamage;
+    }
+
+    public void setEstimatedDamage(Double estimatedDamage) {
+        this.estimatedDamage = estimatedDamage;
+    }
+
+    public LocalDate getEndDate() {
+        return endDate;
+    }
+
+    public void setEndDate(LocalDate endDate) {
+        this.endDate = endDate;
+    }
+
+    public User getReportedBy() {
+        return reportedBy;
+    }
+
+    public void setReportedBy(User reportedBy) {
+        this.reportedBy = reportedBy;
     }
 
     public List<ReliefCenter> getReliefCenters() {

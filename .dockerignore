@@ -1,0 +1,14 @@
+target
+.git
+.gitignore
+.github
+docs
+.idea
+.vscode
+src/main/resources/application.properties
+*.log
+*.tmp
+restart-run*.log
+app-run-*.log
+run-8080.log
+build.log

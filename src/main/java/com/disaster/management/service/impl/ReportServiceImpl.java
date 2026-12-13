@@ -73,7 +73,7 @@ public class ReportServiceImpl implements ReportService {
         content.append("Total Donations: ").append(donations.size()).append("\n");
         double totalAmount = donations.stream()
                 .filter(d -> d.getAmount() != null)
-                .mapToDouble(Donation::getAmount)
+                .mapToDouble(d -> d.getAmount().doubleValue())
                 .sum();
         content.append("Total Amount: $").append(String.format("%.2f", totalAmount)).append("\n\n");
 
@@ -183,7 +183,7 @@ public class ReportServiceImpl implements ReportService {
                 .forEach((type, list) -> {
                     double sum = list.stream()
                             .filter(d -> d.getAmount() != null)
-                            .mapToDouble(Donation::getAmount)
+                            .mapToDouble(d -> d.getAmount().doubleValue())
                             .sum();
                     content.append(type).append(": ").append(list.size())
                            .append(" donations, $").append(String.format("%.2f", sum)).append("\n");

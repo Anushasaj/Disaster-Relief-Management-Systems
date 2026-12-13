@@ -8,6 +8,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -411,7 +412,7 @@ public class DataLoader implements CommandLineRunner {
         // Donations from Individual Donor
         Donation donation1 = new Donation();
         donation1.setType(DonationType.MONEY);
-        donation1.setAmount(50000.0);
+        donation1.setAmount(new BigDecimal("50000.00"));
         donation1.setPaymentMethod(PaymentMethod.UPI);
         donation1.setDate(LocalDate.now().minusDays(4));
         donation1.setDonor(donors.get(0));
@@ -423,7 +424,7 @@ public class DataLoader implements CommandLineRunner {
         // Donations from Corporate Donor
         Donation donation2 = new Donation();
         donation2.setType(DonationType.MONEY);
-        donation2.setAmount(500000.0);
+        donation2.setAmount(new BigDecimal("500000.00"));
         donation2.setPaymentMethod(PaymentMethod.NET_BANKING);
         donation2.setDate(LocalDate.now().minusDays(8));
         donation2.setDonor(donors.get(1));
@@ -434,7 +435,7 @@ public class DataLoader implements CommandLineRunner {
 
         Donation donation3 = new Donation();
         donation3.setType(DonationType.EQUIPMENT);
-        donation3.setAmount(200000.0);
+        donation3.setAmount(new BigDecimal("200000.00"));
         donation3.setPaymentMethod(PaymentMethod.CARD);
         donation3.setDate(LocalDate.now().minusDays(12));
         donation3.setDonor(donors.get(1));
@@ -446,7 +447,7 @@ public class DataLoader implements CommandLineRunner {
         // Donations from Organization
         Donation donation4 = new Donation();
         donation4.setType(DonationType.FOOD);
-        donation4.setAmount(75000.0);
+        donation4.setAmount(new BigDecimal("75000.00"));
         donation4.setPaymentMethod(PaymentMethod.CASH);
         donation4.setDate(LocalDate.now().minusDays(15));
         donation4.setDonor(donors.get(2));
@@ -457,7 +458,7 @@ public class DataLoader implements CommandLineRunner {
 
         Donation donation5 = new Donation();
         donation5.setType(DonationType.CLOTHES);
-        donation5.setAmount(30000.0);
+        donation5.setAmount(new BigDecimal("30000.00"));
         donation5.setPaymentMethod(PaymentMethod.UPI);
         donation5.setDate(LocalDate.now().minusDays(6));
         donation5.setDonor(donors.get(0));

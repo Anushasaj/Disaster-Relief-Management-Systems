@@ -47,6 +47,22 @@ public class Allocation {
     @Column(length = 500)
     private String notes;
 
+    @Column(name = "dispatched_date")
+    private LocalDate dispatchedDate;
+
+    @Column(name = "delivered_date")
+    private LocalDate deliveredDate;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "driver_id")
+    private Volunteer driver;
+
+    @Column(name = "vehicle_number", length = 50)
+    private String vehicleNumber;
+
+    @Column(name = "tracking_number", length = 100)
+    private String trackingNumber;
+
     // Constructors
     public Allocation() {
     }
@@ -125,6 +141,46 @@ public class Allocation {
 
     public void setNotes(String notes) {
         this.notes = notes;
+    }
+
+    public LocalDate getDispatchedDate() {
+        return dispatchedDate;
+    }
+
+    public void setDispatchedDate(LocalDate dispatchedDate) {
+        this.dispatchedDate = dispatchedDate;
+    }
+
+    public LocalDate getDeliveredDate() {
+        return deliveredDate;
+    }
+
+    public void setDeliveredDate(LocalDate deliveredDate) {
+        this.deliveredDate = deliveredDate;
+    }
+
+    public Volunteer getDriver() {
+        return driver;
+    }
+
+    public void setDriver(Volunteer driver) {
+        this.driver = driver;
+    }
+
+    public String getVehicleNumber() {
+        return vehicleNumber;
+    }
+
+    public void setVehicleNumber(String vehicleNumber) {
+        this.vehicleNumber = vehicleNumber;
+    }
+
+    public String getTrackingNumber() {
+        return trackingNumber;
+    }
+
+    public void setTrackingNumber(String trackingNumber) {
+        this.trackingNumber = trackingNumber;
     }
 
     // Business methods

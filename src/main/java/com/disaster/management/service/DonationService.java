@@ -5,6 +5,7 @@ import com.disaster.management.model.entity.DisasterEvent;
 import com.disaster.management.model.entity.Donor;
 import com.disaster.management.model.enums.DonationType;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -33,7 +34,7 @@ public interface DonationService {
     
     List<Donation> getDonationsByDateRange(LocalDate startDate, LocalDate endDate);
     
-    Double getTotalDonationsByType(DonationType type);
+    BigDecimal getTotalDonationsByType(DonationType type);
     
-    Double getTotalDonationsByEvent(DisasterEvent event);
+    BigDecimal getTotalDonationsByEvent(DisasterEvent event);
 }

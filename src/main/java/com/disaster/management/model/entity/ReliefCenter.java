@@ -1,5 +1,6 @@
 package com.disaster.management.model.entity;
 
+import com.disaster.management.model.enums.CenterStatus;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -35,6 +36,26 @@ public class ReliefCenter {
 
     @Column(length = 500)
     private String description;
+
+    @Column(name = "latitude")
+    private Double latitude;
+
+    @Column(name = "longitude")
+    private Double longitude;
+
+    @Column(name = "current_occupancy")
+    private Integer currentOccupancy;
+
+    @Column(name = "contact_phone", length = 20)
+    private String contactPhone;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 20)
+    private CenterStatus status = CenterStatus.OPEN;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "manager_id")
+    private ReliefStaff manager;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "event_id")
@@ -107,6 +128,54 @@ public class ReliefCenter {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public Double getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(Double latitude) {
+        this.latitude = latitude;
+    }
+
+    public Double getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(Double longitude) {
+        this.longitude = longitude;
+    }
+
+    public Integer getCurrentOccupancy() {
+        return currentOccupancy;
+    }
+
+    public void setCurrentOccupancy(Integer currentOccupancy) {
+        this.currentOccupancy = currentOccupancy;
+    }
+
+    public String getContactPhone() {
+        return contactPhone;
+    }
+
+    public void setContactPhone(String contactPhone) {
+        this.contactPhone = contactPhone;
+    }
+
+    public CenterStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(CenterStatus status) {
+        this.status = status;
+    }
+
+    public ReliefStaff getManager() {
+        return manager;
+    }
+
+    public void setManager(ReliefStaff manager) {
+        this.manager = manager;
     }
 
     public DisasterEvent getDisasterEvent() {

@@ -2,10 +2,12 @@ package com.disaster.management.model.entity;
 
 import com.disaster.management.model.enums.DonationType;
 import com.disaster.management.model.enums.PaymentMethod;
+import com.disaster.management.model.enums.PaymentStatus;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
@@ -27,8 +29,8 @@ public class Donation {
     private DonationType type;
 
     @Positive(message = "Amount must be positive")
-    @Column(nullable = false)
-    private Double amount;
+    @Column(nullable = false, precision = 15, scale = 2)
+    private BigDecimal amount;
 
     @Enumerated(EnumType.STRING)
     @NotNull(message = "Payment method is required")
@@ -53,11 +55,24 @@ public class Donation {
     @Column(name = "receipt_number", unique = true, length = 50)
     private String receiptNumber;
 
+    @Column(name = "transaction_id", length = 100)
+    private String transactionId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payment_status", length = 20)
+    private PaymentStatus paymentStatus = PaymentStatus.PENDING;
+
+    @Column(nullable = false)
+    private Boolean anonymous = false;
+
+    @Column(name = "quantity")
+    private Integer quantity;
+
     // Constructors
     public Donation() {
     }
 
-    public Donation(Integer donationId, DonationType type, Double amount, PaymentMethod paymentMethod,
+    public Donation(Integer donationId, DonationType type, BigDecimal amount, PaymentMethod paymentMethod,
                     LocalDate date, Donor donor, DisasterEvent disasterEvent, String description,
                     String receiptNumber) {
         this.donationId = donationId;
@@ -88,11 +103,11 @@ public class Donation {
         this.type = type;
     }
 
-    public Double getAmount() {
+    public BigDecimal getAmount() {
         return amount;
     }
 
-    public void setAmount(Double amount) {
+    public void setAmount(BigDecimal amount) {
         this.amount = amount;
     }
 
@@ -142,6 +157,38 @@ public class Donation {
 
     public void setReceiptNumber(String receiptNumber) {
         this.receiptNumber = receiptNumber;
+    }
+
+    public String getTransactionId() {
+        return transactionId;
+    }
+
+    public void setTransactionId(String transactionId) {
+        this.transactionId = transactionId;
+    }
+
+    public PaymentStatus getPaymentStatus() {
+        return paymentStatus;
+    }
+
+    public void setPaymentStatus(PaymentStatus paymentStatus) {
+        this.paymentStatus = paymentStatus;
+    }
+
+    public Boolean getAnonymous() {
+        return anonymous;
+    }
+
+    public void setAnonymous(Boolean anonymous) {
+        this.anonymous = anonymous;
+    }
+
+    public Integer getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(Integer quantity) {
+        this.quantity = quantity;
     }
 
     // Business methods

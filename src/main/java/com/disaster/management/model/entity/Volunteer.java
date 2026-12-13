@@ -20,6 +20,16 @@ public class Volunteer extends User {
     @Column(name = "availability", length = 20)
     private AvailabilityStatus availability;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assigned_center_id")
+    private ReliefCenter assignedCenter;
+
+    @Column(length = 500)
+    private String certifications;
+
+    @Column(name = "hours_served")
+    private Integer hoursServed = 0;
+
     // Constructors
     public Volunteer() {
         super();
@@ -46,6 +56,30 @@ public class Volunteer extends User {
 
     public void setAvailability(AvailabilityStatus availability) {
         this.availability = availability;
+    }
+
+    public ReliefCenter getAssignedCenter() {
+        return assignedCenter;
+    }
+
+    public void setAssignedCenter(ReliefCenter assignedCenter) {
+        this.assignedCenter = assignedCenter;
+    }
+
+    public String getCertifications() {
+        return certifications;
+    }
+
+    public void setCertifications(String certifications) {
+        this.certifications = certifications;
+    }
+
+    public Integer getHoursServed() {
+        return hoursServed;
+    }
+
+    public void setHoursServed(Integer hoursServed) {
+        this.hoursServed = hoursServed;
     }
 
     // Business methods specific to Volunteer

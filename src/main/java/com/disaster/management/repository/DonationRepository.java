@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -27,8 +28,8 @@ public interface DonationRepository extends JpaRepository<Donation, Integer> {
     List<Donation> findByDateBetween(LocalDate startDate, LocalDate endDate);
     
     @Query("SELECT SUM(d.amount) FROM Donation d WHERE d.type = :type")
-    Double getTotalAmountByType(DonationType type);
+    BigDecimal getTotalAmountByType(DonationType type);
     
     @Query("SELECT SUM(d.amount) FROM Donation d WHERE d.disasterEvent = :event")
-    Double getTotalAmountByEvent(DisasterEvent event);
+    BigDecimal getTotalAmountByEvent(DisasterEvent event);
 }

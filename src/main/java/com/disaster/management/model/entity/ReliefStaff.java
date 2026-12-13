@@ -1,5 +1,6 @@
 package com.disaster.management.model.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 /**
@@ -12,6 +13,7 @@ public class ReliefStaff extends User {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "center_id")
+    @JsonIgnore
     private ReliefCenter reliefCenter;
 
     @Column(length = 100)

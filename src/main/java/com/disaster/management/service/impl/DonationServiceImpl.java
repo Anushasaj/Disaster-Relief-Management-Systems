@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -66,9 +67,11 @@ public class DonationServiceImpl implements DonationService {
         // Find or create the resource
         Resource resource = resourceService.findOrCreateResource(resourceName, type, null);
 
-        // Calculate quantity from donation amount (for material donations, amount represents units)
+        // Calculate quantity from the explicit quantity, falling back to the amount for older records
         int quantityToAdd = 1; // Default to 1 unit
-        if (donation.getAmount() != null && donation.getAmount() > 0) {
+        if (donation.getQuantity() != null && donation.getQuantity() > 0) {
+            quantityToAdd = donation.getQuantity();
+        } else if (donation.getAmount() != null && donation.getAmount().compareTo(BigDecimal.ZERO) > 0) {
             quantityToAdd = donation.getAmount().intValue();
         }
 
@@ -117,14 +120,14 @@ public class DonationServiceImpl implements DonationService {
     }
 
     @Override
-    public Double getTotalDonationsByType(DonationType type) {
-        Double total = donationRepository.getTotalAmountByType(type);
-        return total != null ? total : 0.0;
+    public BigDecimal getTotalDonationsByType(DonationType type) {
+        BigDecimal total = donationRepository.getTotalAmountByType(type);
+        return total != null ? total : BigDecimal.ZERO;
     }
 
     @Override
-    public Double getTotalDonationsByEvent(DisasterEvent event) {
-        Double total = donationRepository.getTotalAmountByEvent(event);
-        return total != null ? total : 0.0;
+    public BigDecimal getTotalDonationsByEvent(DisasterEvent event) {
+        BigDecimal total = donationRepository.getTotalAmountByEvent(event);
+        return total != null ? total : BigDecimal.ZERO;
     }
 }

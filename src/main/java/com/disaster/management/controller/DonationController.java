@@ -5,7 +5,9 @@ import com.disaster.management.model.entity.Donor;
 import com.disaster.management.model.entity.User;
 import com.disaster.management.model.enums.DonationType;
 import com.disaster.management.model.enums.PaymentMethod;
+import com.disaster.management.model.enums.PaymentStatus;
 import com.disaster.management.model.enums.UserRole;
+import com.disaster.management.repository.DonorRepository;
 import com.disaster.management.service.DonationService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +29,9 @@ public class DonationController {
 
     @Autowired
     private DonationService donationService;
+
+    @Autowired
+    private DonorRepository donorRepository;
 
     // Display all donations (all logged-in users)
     @GetMapping
@@ -55,6 +60,7 @@ public class DonationController {
         model.addAttribute("donation", new Donation());
         model.addAttribute("types", DonationType.values());
         model.addAttribute("paymentMethods", PaymentMethod.values());
+        model.addAttribute("paymentStatuses", PaymentStatus.values());
         model.addAttribute("loggedInUser", loggedInUser);
         return "donations/form";
     }
@@ -69,9 +75,28 @@ public class DonationController {
         if (loggedInUser.getRole() != UserRole.DONOR) {
             return "redirect:/dashboard?accessDenied";
         }
-        donation.setDonor((Donor) loggedInUser);
+        Donor donor = resolveDonor(loggedInUser);
+        if (donor == null) {
+            return "redirect:/donations?error=donorProfile";
+        }
+        donation.setDonor(donor);
+        if (donation.getAnonymous() == null) {
+            donation.setAnonymous(false);
+        }
         donationService.saveDonation(donation);
         return "redirect:/donations?success";
+    }
+
+    /**
+     * Returns the Donor entity for the logged-in user.
+     * Falls back to a fresh database lookup when the session holds a plain User
+     * instance (e.g. data created before the JOINED subclass row existed).
+     */
+    private Donor resolveDonor(User loggedInUser) {
+        if (loggedInUser instanceof Donor donor) {
+            return donor;
+        }
+        return donorRepository.findById(loggedInUser.getUserId()).orElse(null);
     }
 
     // View donation details (all logged-in users)
@@ -110,7 +135,11 @@ public class DonationController {
         if (loggedInUser == null || loggedInUser.getRole() != UserRole.DONOR) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
-        donation.setDonor((Donor) loggedInUser);
+        Donor donor = resolveDonor(loggedInUser);
+        if (donor == null) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        donation.setDonor(donor);
         Donation saved = donationService.saveDonation(donation);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }

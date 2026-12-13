@@ -63,6 +63,8 @@ public class ResourceRequestServiceImpl implements ResourceRequestService {
 
         // Update request status and approver
         request.setStatus(RequestStatus.APPROVED);
+        request.setApprovedDate(LocalDate.now());
+        request.setRejectionReason(null);
         if (approver != null) {
             request.setApprovedBy(approver);
         }
@@ -94,6 +96,7 @@ public class ResourceRequestServiceImpl implements ResourceRequestService {
         }
 
         request.setStatus(RequestStatus.REJECTED);
+        request.setRejectionReason(reason);
         if (reason != null && !reason.isEmpty()) {
             String existingDesc = request.getDescription() != null ? request.getDescription() : "";
             request.setDescription(existingDesc + " [Rejected: " + reason + "]");

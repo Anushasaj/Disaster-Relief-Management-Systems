@@ -75,8 +75,15 @@ public class AllocationServiceImpl implements AllocationService {
 
         allocation.setStatus(newStatus);
 
+        if (newStatus == AllocationStatus.IN_TRANSIT && allocation.getDispatchedDate() == null) {
+            allocation.setDispatchedDate(LocalDate.now());
+        }
+
         // When allocation is delivered, update the destination center's inventory
         if (newStatus == AllocationStatus.DELIVERED) {
+            if (allocation.getDeliveredDate() == null) {
+                allocation.setDeliveredDate(LocalDate.now());
+            }
             updateResourceInventory(allocation);
         }
 

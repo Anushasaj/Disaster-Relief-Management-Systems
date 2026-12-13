@@ -5,6 +5,7 @@ import com.disaster.management.model.entity.ReliefCenter;
 import com.disaster.management.model.entity.Resource;
 import com.disaster.management.model.entity.ResourceRequest;
 import com.disaster.management.model.entity.User;
+import com.disaster.management.model.enums.Priority;
 import com.disaster.management.model.enums.RequestStatus;
 import com.disaster.management.model.enums.UserRole;
 import com.disaster.management.service.ReliefCenterService;
@@ -107,6 +108,7 @@ public class ResourceRequestController {
         model.addAttribute("resourceRequest", new ResourceRequest());
         model.addAttribute("resources", resourceService.getAllResources());
         model.addAttribute("reliefCenters", reliefCenterService.getAllReliefCenters());
+        model.addAttribute("priorities", Priority.values());
         model.addAttribute("loggedInUser", loggedInUser);
         return "resource-requests/form";
     }
@@ -135,6 +137,7 @@ public class ResourceRequestController {
         request.setResource(resource);
         request.setReliefCenter(center);
         request.setRequestDate(LocalDate.now());
+        request.setRequestedBy(loggedInUser.getName());
         requestService.submitRequest(request);
         
         return "redirect:/resource-requests?success";

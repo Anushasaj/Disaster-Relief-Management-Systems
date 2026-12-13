@@ -1,5 +1,6 @@
 package com.disaster.management.model.entity;
 
+import com.disaster.management.model.enums.Priority;
 import com.disaster.management.model.enums.RequestStatus;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
@@ -51,6 +52,22 @@ public class ResourceRequest {
 
     @Column(length = 500)
     private String description;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "priority", length = 20)
+    private Priority priority = Priority.MEDIUM;
+
+    @Column(name = "requested_by", length = 100)
+    private String requestedBy;
+
+    @Column(name = "needed_by_date")
+    private LocalDate neededByDate;
+
+    @Column(name = "rejection_reason", length = 500)
+    private String rejectionReason;
+
+    @Column(name = "approved_date")
+    private LocalDate approvedDate;
 
     // Constructors
     public ResourceRequest() {
@@ -139,6 +156,46 @@ public class ResourceRequest {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public Priority getPriority() {
+        return priority;
+    }
+
+    public void setPriority(Priority priority) {
+        this.priority = priority;
+    }
+
+    public String getRequestedBy() {
+        return requestedBy;
+    }
+
+    public void setRequestedBy(String requestedBy) {
+        this.requestedBy = requestedBy;
+    }
+
+    public LocalDate getNeededByDate() {
+        return neededByDate;
+    }
+
+    public void setNeededByDate(LocalDate neededByDate) {
+        this.neededByDate = neededByDate;
+    }
+
+    public String getRejectionReason() {
+        return rejectionReason;
+    }
+
+    public void setRejectionReason(String rejectionReason) {
+        this.rejectionReason = rejectionReason;
+    }
+
+    public LocalDate getApprovedDate() {
+        return approvedDate;
+    }
+
+    public void setApprovedDate(LocalDate approvedDate) {
+        this.approvedDate = approvedDate;
     }
 
     // Business methods

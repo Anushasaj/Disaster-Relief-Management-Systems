@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <style th:fragment="sidebarStyles">
+      :root {
+        --sidebar-width: 226px;
+      }
+
+      body > main,
+      body > footer,
+      .page-wrapper {
+        margin-left: var(--sidebar-width);
+      }
+
+      /* LEFT SIDEBAR */
+      body > nav.sidebar-nav {
+        position: fixed !important;
+        inset: 0 auto 0 0;
+        width: var(--sidebar-width);
+        height: 100vh;
+        z-index: 60;
+        overflow-y: auto;
+        background: linear-gradient(
+          180deg,
+          #291b3a 0%,
+          #302044 72%,
+          #432765 100%
+        ) !important;
+        border-right: 1px solid rgba(190, 159, 229, 0.18) !important;
+        border-bottom: 0 !important;
+        box-shadow: 8px 0 30px rgba(10, 5, 20, 0.18) !important;
+      }
+
+      body > nav.sidebar-nav > div {
+        max-width: none !important;
+        padding: 25px 17px !important;
+      }
+
+      body > nav.sidebar-nav > div > div {
+        height: auto !important;
+        min-height: calc(100vh - 50px);
+        display: flex !important;
+        flex-direction: column;
+        align-items: stretch !important;
+        justify-content: flex-start !important;
+        gap: 30px;
+      }
+
+      /* LOGO */
+      body > nav.sidebar-nav > div > div > div:first-child {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 10px 18px;
+      }
+
+      body > nav.sidebar-nav > div > div > div:first-child svg {
+        width: 43px !important;
+        height: 43px !important;
+        flex: 0 0 auto;
+      }
+
+      body > nav.sidebar-nav > div > div > div:first-child span {
+        color: #fff !important;
+        font-size: 19px !important;
+        line-height: 1.15;
+        white-space: normal;
+      }
+
+      /* NAVIGATION LINKS */
+      body > nav.sidebar-nav > div > div > div:nth-child(2) {
+        display: flex !important;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 7px;
+        width: 100%;
+      }
+
+      body > nav.sidebar-nav a {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 11px 14px !important;
+        border-radius: 11px !important;
+        color: #e6dcef !important;
+        font-size: 14px;
+        font-weight: 550;
+        text-decoration: none;
+        transition: all 0.2s ease;
+      }
+
+      body > nav.sidebar-nav a:hover {
+        color: #fff !important;
+        background: rgba(142, 91, 208, 0.24) !important;
+        transform: translateX(2px);
+      }
+
+      /* ACTIVE LINK */
+      body > nav.sidebar-nav a.bg-blue-700 {
+        color: #fff !important;
+        background: linear-gradient(110deg, #7046ad, #59358f) !important;
+        box-shadow: 0 7px 18px rgba(100, 60, 160, 0.25);
+      }
+
+      /* PROFILE AND LOGOUT */
+      body > nav.sidebar-nav .border-l {
+        border-color: rgba(205, 181, 231, 0.24) !important;
+      }
+
+      body > nav.sidebar-nav > div > div > div:nth-child(2) > div[th\:if] {
+        margin: 12px 0 0 !important;
+        padding: 15px 0 0 !important;
+        border-left: 0 !important;
+        border-top: 1px solid rgba(205, 181, 231, 0.24);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      body > nav.sidebar-nav > div > div > div:nth-child(2) > div[th\:if] a {
+        margin: 0 !important;
+      }
+
+      body > nav.sidebar-nav a.bg-red-500 {
+        background: #d94a60 !important;
+      }
+
+      /* RESPONSIVE */
+      @media (max-width: 900px) {
+        :root {
+          --sidebar-width: 190px;
+        }
+      }
+
+      @media (max-width: 640px) {
+        :root {
+          --sidebar-width: 0px;
+        }
+
+        body > main,
+        body > footer,
+        .page-wrapper {
+          margin-left: 0 !important;
+        }
+
+        body > nav.sidebar-nav {
+          position: relative !important;
+          inset: auto;
+          width: 100%;
+          height: auto;
+          max-height: none;
+          overflow: visible;
+          border-right: 0 !important;
+          border-bottom: 1px solid rgba(190, 159, 229, 0.2) !important;
+        }
+
+        body > nav.sidebar-nav > div {
+          padding: 12px !important;
+        }
+
+        body > nav.sidebar-nav > div > div {
+          min-height: 0;
+          gap: 10px;
+        }
+
+        body > nav.sidebar-nav > div > div > div:first-child {
+          padding: 0 8px;
+        }
+
+        body > nav.sidebar-nav > div > div > div:nth-child(2) {
+          flex-direction: row;
+          overflow-x: auto;
+          padding-bottom: 5px;
+        }
+
+        body > nav.sidebar-nav a {
+          flex: 0 0 auto;
+          min-height: 38px;
+          padding: 8px 11px !important;
+          white-space: nowrap;
+        }
+
+        body > nav.sidebar-nav > div > div > div:nth-child(2) > div[th\:if] {
+          flex-direction: row;
+          border-top: 0;
+          border-left: 1px solid rgba(205, 181, 231, 0.24);
+          margin: 0 0 0 5px !important;
+          padding: 0 0 0 8px !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- LEFT SIDE NAVIGATION -->
+    <nav class="sidebar-nav" th:fragment="sidebar(active)">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+          <!-- Logo -->
+          <div class="flex items-center space-x-2">
+            <svg
+              class="w-8 h-8 text-white"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+              ></path>
+            </svg>
+            <span class="text-white font-bold text-xl"> Disaster Relief </span>
+          </div>
+
+          <!-- Navigation Links -->
+          <div class="hidden md:flex items-center space-x-1">
+            <a
+              th:href="@{/dashboard}"
+              th:classappend="${active == 'dashboard' ? 'bg-blue-700' : ''}"
+            >
+              <span>Dashboard</span>
+            </a>
+
+            <a
+              th:href="@{/disasters}"
+              th:classappend="${active == 'disasters' ? 'bg-blue-700' : ''}"
+            >
+              Disasters
+            </a>
+
+            <a
+              th:href="@{/donations}"
+              th:classappend="${active == 'donations' ? 'bg-blue-700' : ''}"
+            >
+              Donations
+            </a>
+
+            <a
+              th:href="@{/relief-centers}"
+              th:classappend="${active == 'relief-centers' ? 'bg-blue-700' : ''}"
+            >
+              Relief Centers
+            </a>
+
+            <a
+              th:href="@{/resource-requests}"
+              th:classappend="${active == 'requests' ? 'bg-blue-700' : ''}"
+              th:if="${loggedInUser != null && (loggedInUser.role.name() == 'ADMIN' || loggedInUser.role.name() == 'RELIEF_STAFF' || loggedInUser.role.name() == 'VOLUNTEER')}"
+            >
+              Requests
+            </a>
+
+            <a
+              th:href="@{/allocations}"
+              th:classappend="${active == 'allocations' ? 'bg-blue-700' : ''}"
+              th:if="${loggedInUser != null && (loggedInUser.role.name() == 'ADMIN' || loggedInUser.role.name() == 'RELIEF_STAFF')}"
+            >
+              Allocations
+            </a>
+
+            <a
+              th:href="@{/reports}"
+              th:classappend="${active == 'reports' ? 'bg-blue-700' : ''}"
+              th:if="${loggedInUser != null && (loggedInUser.role.name() == 'ADMIN' || loggedInUser.role.name() == 'AUTHORITY')}"
+            >
+              Reports
+            </a>
+
+            <a
+              th:href="@{/users}"
+              th:classappend="${active == 'users' ? 'bg-blue-700' : ''}"
+              th:if="${loggedInUser != null && loggedInUser.role.name() == 'ADMIN'}"
+            >
+              Users
+            </a>
+
+            <!-- User Menu -->
+            <div
+              th:if="${loggedInUser != null}"
+              class="flex items-center ml-4 pl-4 border-l border-blue-400"
+            >
+              <a
+                th:href="@{/users/profile}"
+                class="flex items-center text-white hover:text-blue-200 mr-3"
+              >
+                <svg
+                  class="w-5 h-5 mr-1"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                  ></path>
+                </svg>
+
+                <span th:text="${loggedInUser.name}"> User </span>
+              </a>
+
+              <a
+                th:href="@{/users/logout}"
+                class="flex items-center px-3 py-1.5 bg-red-500 text-white text-sm font-medium rounded-lg"
+              >
+                Logout
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </body>
+</html>

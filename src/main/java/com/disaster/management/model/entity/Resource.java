@@ -1,11 +1,13 @@
 package com.disaster.management.model.entity;
 
 import com.disaster.management.model.enums.DonationType;
+import com.disaster.management.model.enums.ResourceUnit;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,6 +43,19 @@ public class Resource {
 
     @Column(length = 500)
     private String description;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "unit", length = 20)
+    private ResourceUnit unit;
+
+    @Column(name = "min_threshold")
+    private Integer minThreshold;
+
+    @Column(name = "expiry_date")
+    private LocalDate expiryDate;
+
+    @Column(name = "reserved_quantity")
+    private Integer reservedQuantity = 0;
 
     @OneToMany(mappedBy = "resource", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JsonIgnore
@@ -111,6 +126,38 @@ public class Resource {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public ResourceUnit getUnit() {
+        return unit;
+    }
+
+    public void setUnit(ResourceUnit unit) {
+        this.unit = unit;
+    }
+
+    public Integer getMinThreshold() {
+        return minThreshold;
+    }
+
+    public void setMinThreshold(Integer minThreshold) {
+        this.minThreshold = minThreshold;
+    }
+
+    public LocalDate getExpiryDate() {
+        return expiryDate;
+    }
+
+    public void setExpiryDate(LocalDate expiryDate) {
+        this.expiryDate = expiryDate;
+    }
+
+    public Integer getReservedQuantity() {
+        return reservedQuantity;
+    }
+
+    public void setReservedQuantity(Integer reservedQuantity) {
+        this.reservedQuantity = reservedQuantity;
     }
 
     public List<ResourceRequest> getResourceRequests() {

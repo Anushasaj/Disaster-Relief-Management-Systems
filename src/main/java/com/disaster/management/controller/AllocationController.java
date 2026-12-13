@@ -4,8 +4,10 @@ import com.disaster.management.model.entity.Allocation;
 import com.disaster.management.model.entity.ReliefCenter;
 import com.disaster.management.model.entity.Resource;
 import com.disaster.management.model.entity.User;
+import com.disaster.management.model.entity.Volunteer;
 import com.disaster.management.model.enums.AllocationStatus;
 import com.disaster.management.model.enums.UserRole;
+import com.disaster.management.repository.VolunteerRepository;
 import com.disaster.management.service.AllocationService;
 import com.disaster.management.service.ReliefCenterService;
 import com.disaster.management.service.ResourceService;
@@ -31,14 +33,17 @@ public class AllocationController {
     private final AllocationService allocationService;
     private final ResourceService resourceService;
     private final ReliefCenterService reliefCenterService;
+    private final VolunteerRepository volunteerRepository;
 
     @Autowired
     public AllocationController(AllocationService allocationService,
                                  ResourceService resourceService,
-                                 ReliefCenterService reliefCenterService) {
+                                 ReliefCenterService reliefCenterService,
+                                 VolunteerRepository volunteerRepository) {
         this.allocationService = allocationService;
         this.resourceService = resourceService;
         this.reliefCenterService = reliefCenterService;
+        this.volunteerRepository = volunteerRepository;
     }
 
     // Helper method to check login
@@ -98,6 +103,7 @@ public class AllocationController {
         model.addAttribute("allocation", new Allocation());
         model.addAttribute("resources", resourceService.getAllResources());
         model.addAttribute("reliefCenters", reliefCenterService.getAllReliefCenters());
+        model.addAttribute("volunteers", volunteerRepository.findAll());
         model.addAttribute("statuses", AllocationStatus.values());
         model.addAttribute("loggedInUser", loggedInUser);
         return "allocations/form";
@@ -110,6 +116,7 @@ public class AllocationController {
     public String createAllocation(@ModelAttribute Allocation allocation,
                                     @RequestParam Integer resourceId,
                                     @RequestParam Integer centerId,
+                                    @RequestParam(required = false) Integer driverId,
                                     HttpSession session) {
         User loggedInUser = getLoggedInUser(session);
         if (loggedInUser == null) {
@@ -127,6 +134,10 @@ public class AllocationController {
         allocation.setResource(resource);
         allocation.setReliefCenter(center);
         allocation.setAllocationDate(LocalDate.now());
+        if (driverId != null) {
+            Volunteer driver = volunteerRepository.findById(driverId).orElse(null);
+            allocation.setDriver(driver);
+        }
         if (allocation.getStatus() == null) {
             allocation.setStatus(AllocationStatus.SCHEDULED);
         }

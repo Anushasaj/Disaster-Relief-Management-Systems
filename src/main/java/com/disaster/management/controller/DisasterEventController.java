@@ -83,6 +83,8 @@ public class DisasterEventController {
             return "redirect:/dashboard?accessDenied";
         }
         
+        // Automatically record the logged-in user as the reporter
+        disaster.setReportedBy(loggedInUser);
         disasterEventService.saveDisasterEvent(disaster);
         return "redirect:/disasters?success";
     }
@@ -136,6 +138,13 @@ public class DisasterEventController {
         }
         
         disaster.setEventId(id);
+        // Preserve the original reporter (fall back to the current user)
+        DisasterEvent existing = disasterEventService.getDisasterEventById(id).orElse(null);
+        if (existing != null && existing.getReportedBy() != null) {
+            disaster.setReportedBy(existing.getReportedBy());
+        } else {
+            disaster.setReportedBy(loggedInUser);
+        }
         disasterEventService.updateDisasterEvent(disaster);
         return "redirect:/disasters/" + id + "?updated";
     }

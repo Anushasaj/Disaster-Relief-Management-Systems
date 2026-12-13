@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -52,8 +53,19 @@ public class UserServiceImpl implements UserService {
                 existing.setName(user.getName());
                 existing.setPhone(user.getPhone());
                 existing.setEmail(user.getEmail());
+                existing.setAddress(user.getAddress());
+                if (user.getEnabled() != null) {
+                    existing.setEnabled(user.getEnabled());
+                }
                 if (user.getPassword() != null && !user.getPassword().isBlank()) {
                     existing.setPassword(user.getPassword());
+                }
+                if (existing instanceof Volunteer existingVolunteer && user instanceof Volunteer formVolunteer) {
+                    existingVolunteer.setSkillSet(formVolunteer.getSkillSet());
+                    existingVolunteer.setAvailability(formVolunteer.getAvailability());
+                    existingVolunteer.setCertifications(formVolunteer.getCertifications());
+                    existingVolunteer.setHoursServed(formVolunteer.getHoursServed());
+                    existingVolunteer.setAssignedCenter(formVolunteer.getAssignedCenter());
                 }
                 return userRepository.save(existing);
             } else {
@@ -86,7 +98,16 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Optional<User> authenticateUser(String email, String password) {
-        return userRepository.findByEmailAndPassword(email, password);
+        Optional<User> userOpt = userRepository.findByEmailAndPassword(email, password);
+        if (userOpt.isPresent()) {
+            User user = userOpt.get();
+            if (Boolean.FALSE.equals(user.getEnabled())) {
+                return Optional.empty();
+            }
+            user.setLastLogin(LocalDateTime.now());
+            userRepository.save(user);
+        }
+        return userOpt;
     }
 
     @Override
@@ -115,6 +136,10 @@ public class UserServiceImpl implements UserService {
         target.setEmail(source.getEmail());
         target.setPassword(source.getPassword());
         target.setRole(source.getRole());
+        target.setAddress(source.getAddress());
+        if (source.getEnabled() != null) {
+            target.setEnabled(source.getEnabled());
+        }
         return target;
     }
 }

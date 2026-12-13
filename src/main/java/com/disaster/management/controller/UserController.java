@@ -1,7 +1,10 @@
 package com.disaster.management.controller;
 
 import com.disaster.management.model.entity.User;
+import com.disaster.management.model.entity.Volunteer;
+import com.disaster.management.model.enums.AvailabilityStatus;
 import com.disaster.management.model.enums.UserRole;
+import com.disaster.management.service.ReliefCenterService;
 import com.disaster.management.service.UserService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +27,9 @@ public class UserController {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private ReliefCenterService reliefCenterService;
 
     // Display all users (ADMIN only)
     @GetMapping
@@ -134,6 +140,10 @@ public class UserController {
         userService.getUserById(id).ifPresent(user -> {
             model.addAttribute("user", user);
             model.addAttribute("roles", UserRole.values());
+            if (user instanceof Volunteer) {
+                model.addAttribute("reliefCenters", reliefCenterService.getAllReliefCenters());
+                model.addAttribute("availabilities", AvailabilityStatus.values());
+            }
         });
         model.addAttribute("loggedInUser", loggedInUser);
         return "users/edit";
@@ -141,7 +151,14 @@ public class UserController {
 
     // Update user (own profile or admin)
     @PostMapping("/{id}")
-    public String updateUser(@PathVariable Integer id, @ModelAttribute User user, HttpSession session) {
+    public String updateUser(@PathVariable Integer id,
+                             @ModelAttribute User user,
+                             @RequestParam(required = false) String skillSet,
+                             @RequestParam(required = false) String availability,
+                             @RequestParam(required = false) String certifications,
+                             @RequestParam(required = false) Integer hoursServed,
+                             @RequestParam(required = false) Integer assignedCenterId,
+                             HttpSession session) {
         User loggedInUser = (User) session.getAttribute("loggedInUser");
         if (loggedInUser == null) {
             return "redirect:/users/login";
@@ -153,6 +170,34 @@ public class UserController {
         if (loggedInUser.getRole() != UserRole.ADMIN) {
             user.setRole(loggedInUser.getRole());
         }
+
+        // Preserve and update volunteer-specific fields when editing a volunteer
+        User existing = userService.getUserById(id).orElse(null);
+        if (existing instanceof Volunteer) {
+            Volunteer formVolunteer = new Volunteer();
+            formVolunteer.setUserId(id);
+            formVolunteer.setName(user.getName());
+            formVolunteer.setPhone(user.getPhone());
+            formVolunteer.setEmail(user.getEmail());
+            formVolunteer.setPassword(user.getPassword());
+            formVolunteer.setRole(user.getRole());
+            formVolunteer.setAddress(user.getAddress());
+            formVolunteer.setEnabled(user.getEnabled());
+            formVolunteer.setSkillSet(skillSet);
+            if (availability != null && !availability.isBlank()) {
+                formVolunteer.setAvailability(AvailabilityStatus.valueOf(availability));
+            }
+            formVolunteer.setCertifications(certifications);
+            if (hoursServed != null) {
+                formVolunteer.setHoursServed(hoursServed);
+            }
+            if (assignedCenterId != null) {
+                reliefCenterService.getReliefCenterById(assignedCenterId)
+                        .ifPresent(formVolunteer::setAssignedCenter);
+            }
+            user = formVolunteer;
+        }
+
         User updated = userService.updateUser(user);
         if (loggedInUser.getUserId().equals(id)) {
             session.setAttribute("loggedInUser", updated);

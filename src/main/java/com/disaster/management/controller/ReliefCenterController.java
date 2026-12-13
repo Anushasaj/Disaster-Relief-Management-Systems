@@ -2,7 +2,9 @@ package com.disaster.management.controller;
 
 import com.disaster.management.model.entity.ReliefCenter;
 import com.disaster.management.model.entity.User;
+import com.disaster.management.model.enums.CenterStatus;
 import com.disaster.management.model.enums.UserRole;
+import com.disaster.management.repository.ReliefStaffRepository;
 import com.disaster.management.service.ReliefCenterService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +26,9 @@ public class ReliefCenterController {
 
     @Autowired
     private ReliefCenterService reliefCenterService;
+
+    @Autowired
+    private ReliefStaffRepository reliefStaffRepository;
 
     // Helper method to check login
     private User getLoggedInUser(HttpSession session) {
@@ -63,12 +68,16 @@ public class ReliefCenterController {
         
         model.addAttribute("reliefCenter", new ReliefCenter());
         model.addAttribute("loggedInUser", loggedInUser);
+        model.addAttribute("managers", reliefStaffRepository.findAll());
+        model.addAttribute("statuses", CenterStatus.values());
         return "relief-centers/form";
     }
 
     // Create new relief center (ADMIN, RELIEF_STAFF)
     @PostMapping
-    public String createReliefCenter(@ModelAttribute ReliefCenter reliefCenter, HttpSession session) {
+    public String createReliefCenter(@ModelAttribute ReliefCenter reliefCenter,
+                                     @RequestParam(value = "managerId", required = false) Integer managerId,
+                                     HttpSession session) {
         User loggedInUser = getLoggedInUser(session);
         if (loggedInUser == null) {
             return "redirect:/users/login";
@@ -76,7 +85,10 @@ public class ReliefCenterController {
         if (!canManageCenters(loggedInUser)) {
             return "redirect:/dashboard?accessDenied";
         }
-        
+
+        if (managerId != null) {
+            reliefStaffRepository.findById(managerId).ifPresent(reliefCenter::setManager);
+        }
         reliefCenterService.saveReliefCenter(reliefCenter);
         return "redirect:/relief-centers?success";
     }
@@ -112,12 +124,17 @@ public class ReliefCenterController {
             model.addAttribute("reliefCenter", reliefCenter);
         });
         model.addAttribute("loggedInUser", loggedInUser);
+        model.addAttribute("managers", reliefStaffRepository.findAll());
+        model.addAttribute("statuses", CenterStatus.values());
         return "relief-centers/form";
     }
 
     // Update relief center (ADMIN, RELIEF_STAFF)
     @PostMapping("/{id}")
-    public String updateReliefCenter(@PathVariable Integer id, @ModelAttribute ReliefCenter reliefCenter, HttpSession session) {
+    public String updateReliefCenter(@PathVariable Integer id,
+                                     @ModelAttribute ReliefCenter reliefCenter,
+                                     @RequestParam(value = "managerId", required = false) Integer managerId,
+                                     HttpSession session) {
         User loggedInUser = getLoggedInUser(session);
         if (loggedInUser == null) {
             return "redirect:/users/login";
@@ -125,8 +142,11 @@ public class ReliefCenterController {
         if (!canManageCenters(loggedInUser)) {
             return "redirect:/dashboard?accessDenied";
         }
-        
+
         reliefCenter.setCenterId(id);
+        if (managerId != null) {
+            reliefStaffRepository.findById(managerId).ifPresent(reliefCenter::setManager);
+        }
         reliefCenterService.updateReliefCenter(reliefCenter);
         return "redirect:/relief-centers/" + id + "?updated";
     }
